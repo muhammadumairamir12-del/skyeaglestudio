@@ -2,23 +2,37 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <meta name="google-site-verification" content="heVo5-MxaPvntQwwciXHihH2LsQz2KBCcofxtWIUek8" />
-    <link rel="canonical" id="canonicalLink" href="https://skyeaglestudio.com/projects">
+    <link rel="canonical" id="canonicalLink" href="https://www.skyeaglestudio.com/projects">
+    <meta name="robots" content="index, follow">
     <meta property="og:title" id="ogTitle" content="Case Study | SkyEagle Studio">
     <meta property="og:description" id="ogDesc" content="SkyEagle Studio case study. Learn about our project challenge, technical solution, and real-world results.">
-    <meta property="og:url" id="ogUrl" content="https://skyeaglestudio.com/projects">
+    <meta property="og:url" id="ogUrl" content="https://www.skyeaglestudio.com/projects">
     <meta property="og:type" content="website">
-    <meta property="og:image" content="https://skyeaglestudio.com/images/logo.png">
+    <meta property="og:image" content="https://www.skyeaglestudio.com/images/logo.webp">
     <meta name="twitter:card" content="summary_large_image">
 <title id="metaTitle">Case Study | SkyEagle Studio</title>
     <!-- SEO Optimization -->
     <meta name="description" id="metaDesc" content="SkyEagle Studio case study. Learn about our project challenge, technical solution, and real-world results.">
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Poppins:wght@300;400;600;700;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../fonts/fonts.css">
+    <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" onload="this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
     <link rel="stylesheet" href="../style.css">
     <link rel="icon" type="image/png" href="../images/logo.png">
     <script src="../theme-switcher.js"></script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.skyeaglestudio.com/" },
+        { "@type": "ListItem", "position": 2, "name": "Projects", "item": "https://www.skyeaglestudio.com/projects" },
+        { "@type": "ListItem", "position": 3, "name": "Case Study", "item": "https://www.skyeaglestudio.com/projects/case-study" }
+      ]
+    }
+    </script>
 </head>
 <body>
     <!-- Loading Screen Transition -->
@@ -90,7 +104,7 @@
         <section class="experience" id="caseStudyError" style="display:none; padding:100px 20px; text-align:center;">
             <div style="max-width:600px; margin:0 auto;">
                 <i class="fas fa-triangle-exclamation" style="font-size:3rem; color:var(--secondary); margin-bottom:20px;"></i>
-                <h1 style="font-family:var(--font-heading); font-size:2rem; margin-bottom:15px;">Case Study Not Found</h1>
+                <p class="case-error-title" style="font-family:var(--font-heading); font-size:2rem; font-weight:800; margin-bottom:15px;">Case Study Not Found</p>
                 <p style="color:#888; margin-bottom:30px;">The requested project detail page does not exist or may have been updated. View our complete portfolio page to explore all completed systems.</p>
                 <a href="/projects" class="btn btn-primary"><span>Return to Portfolio</span></a>
             </div>
@@ -248,7 +262,7 @@
             <a href="https://youtube.com/@codingwithumair5?si=SRCwGQ17y4uDuSn9" target="_blank" title="YouTube"><i class="fab fa-youtube"></i></a>
             <a href="https://www.tiktok.com/@startups_apps?_r=1&_t=ZS-998xyOL1yQG" target="_blank" title="TikTok"><i class="fab fa-tiktok"></i></a>
         </div>
-        <p style="color: #666; font-size: 0.9rem; margin-top: 20px;">© 2026 SkyEagle Studio. All rights reserved. | Deployed Globally</p>
+        <p style="color:#9aa6b2; font-size:0.9rem; margin-top:20px;">© 2026 SkyEagle Studio. All rights reserved. | Deployed Globally</p>
     </footer>
 
     <!-- Scripts -->
@@ -345,8 +359,8 @@
             contentArticle.style.display = 'block';
 
             const pageTitle = `${project.name} | SkyEagle Studio Case Study`;
-            const pageDesc = project.description || `Case study: ${project.name} â€” ${project.industry || 'custom software'} by SkyEagle Studio.`;
-            const pageUrl = `https://skyeaglestudio.com/projects/case-study?slug=${encodeURIComponent(project.slug)}`;
+            const pageDesc = project.description || `Case study: ${project.name} — ${project.industry || 'custom software'} by SkyEagle Studio.`;
+            const pageUrl = `https://www.skyeaglestudio.com/projects/case-study?slug=${encodeURIComponent(project.slug)}`;
 
             document.getElementById('metaTitle').textContent = pageTitle;
             document.getElementById('metaDesc').setAttribute('content', pageDesc);
