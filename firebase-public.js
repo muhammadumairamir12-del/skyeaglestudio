@@ -133,6 +133,8 @@ function friendlyFirebaseError(err) {
 
 /* ---------- Contact form → RTDB path "queries" ---------- */
 function initContactForm() {
+  // contact-form.js owns this form now (validation + DB + Resend email). Skip duplicate binding.
+  if (window.__SKY_CONTACT_HANDLED__) return;
   const form = $("contactForm");
   if (!form || form.dataset.rtdbBound === "true") return;
   form.dataset.rtdbBound = "true";
@@ -358,7 +360,7 @@ function renderReviewCard(container, review, options) {
 function emptyState(container, text) {
   const empty = document.createElement("div");
   empty.className = "no-leads-placeholder";
-  empty.style.cssText = "text-align:center; grid-column:1/-1; padding:20px 0; color:#555; font-size:0.9rem;";
+  empty.style.cssText = "text-align:center; grid-column:1/-1; padding:20px 0; color:#9aa6b2; font-size:0.9rem;";
   empty.textContent = text;
   container.appendChild(empty);
 }
@@ -444,7 +446,7 @@ function initHomeReviews() {
 }
 
 function boot() {
-  initContactForm();
+  // Contact form is now handled by contact-form.js (validation + RTDB + email).
   initReviewForm();
   initApprovedReviewsList();
   initHomeReviews();

@@ -1,4 +1,4 @@
-/* ==========================================
+﻿/* ==========================================
    GLOBAL BRAND STYLES & DESIGN TOKENS
    ========================================== */
 * {
@@ -1738,70 +1738,6 @@ footer {
     to { width: var(--skill-percent); }
 }
 
-/* Mobile performance pass: reduce expensive compositing and keep the first viewport light. */
-@media (max-width: 768px) {
-    .bg-container {
-        background: radial-gradient(circle at 20% 20%, rgba(0, 240, 255, 0.09), transparent 42%),
-                    radial-gradient(circle at 80% 80%, rgba(255, 0, 247, 0.08), transparent 42%);
-    }
-
-    .grid-overlay,
-    .orb,
-    .contact-sidebar,
-    nav,
-    .exp-card,
-    .demo-card,
-    .service-card,
-    .client-card,
-    .testimonial-card,
-    .contact-item,
-    .contact-form,
-    .skill-card {
-        backdrop-filter: none;
-        -webkit-backdrop-filter: none;
-    }
-
-    .grid-overlay,
-    .orb,
-    .scroll-indicator,
-    .contact-sidebar {
-        display: none;
-    }
-
-    .hero {
-        min-height: 100svh;
-        padding-top: 92px;
-        padding-bottom: 56px;
-    }
-
-    .hero h1 {
-        font-size: clamp(2rem, 10vw, 3.5rem);
-        line-height: 1.12;
-    }
-
-    .hero h2 {
-        font-size: 1rem;
-        line-height: 1.6;
-    }
-
-    .demos,
-    .services,
-    .experience,
-    .skills-section {
-        content-visibility: auto;
-        contain-intrinsic-size: 700px;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        scroll-behavior: auto !important;
-        transition-duration: 0.01ms !important;
-    }
-}
-
 .skill-card:nth-child(1) .skill-progress-fill { animation-delay: 0.1s; }
 .skill-card:nth-child(2) .skill-progress-fill { animation-delay: 0.2s; }
 .skill-card:nth-child(3) .skill-progress-fill { animation-delay: 0.3s; }
@@ -2158,7 +2094,7 @@ footer {
 }
 .software-cat {
     font-size: 0.72rem;
-    color: #666;
+    color: #9aa6b2;
     display: block;
     margin-top: 4px;
 }
@@ -3192,7 +3128,7 @@ html.theme-mode-light .tilt-3d:hover {
 }
 
 /* ==========================================
-   JOURNEY PAGE — developer portfolio flow
+   JOURNEY PAGE â€” developer portfolio flow
    ========================================== */
 .journey-page {
     position: relative;
@@ -3756,4 +3692,155 @@ html.theme-mode-light .journey-lead {
     }
 }
 
+/* ==========================================
+   ACCESSIBILITY UTILITIES
+   ========================================== */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
 
+/* Field error messages (contact form) */
+.field-error {
+    color: #ff6b6b;
+    font-size: 0.8rem;
+    margin-top: 6px;
+    display: block;
+}
+.field-error:empty {
+    display: none;
+}
+
+/* Invalid inputs (contact form) */
+.form-group input.input-error,
+.form-group select.input-error,
+.form-group textarea.input-error {
+    border-color: #ff6b6b !important;
+    box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.15);
+}
+
+/* Contact form groups: stack label, input, error */
+.contact-form .form-group {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 20px;
+}
+.contact-form label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+/* ==========================================
+   STICKY MOBILE CTA (above the fold)
+   ========================================== */
+.mobile-sticky-cta {
+    display: none;
+    position: fixed;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+    background: linear-gradient(45deg, var(--primary), var(--secondary));
+    color: #000;
+    padding: 12px 24px;
+    border-radius: 50px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-decoration: none;
+    box-shadow: 0 8px 24px rgba(0, 240, 255, 0.5);
+    text-align: center;
+    letter-spacing: 0.5px;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.mobile-sticky-cta:hover {
+    transform: translateX(-50%) scale(1.05);
+    box-shadow: 0 12px 30px rgba(0, 240, 255, 0.8);
+}
+@media (max-width: 767px) {
+    .mobile-sticky-cta {
+        display: block;
+    }
+}
+
+/* ==========================================
+   PREFERS REDUCED MOTION
+   ========================================== */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+    .cursor,
+    .cursor-follower {
+        display: none !important;
+    }
+    .orb,
+    .grid-overlay,
+    .bg-container {
+        display: none !important;
+    }
+    .tilt-3d {
+        transform: none !important;
+        transition: none !important;
+    }
+}
+
+/* Hide heavy decorative animations on mobile (performance) */
+@media (max-width: 767px) {
+    .cursor,
+    .cursor-follower {
+        display: none !important;
+    }
+    .orb,
+    .grid-overlay {
+        display: none !important;
+    }
+    .tilt-3d {
+        transform: none !important;
+        transition: none !important;
+    }
+}
+
+/* ==========================================
+   TYPEWRITER CONTAINER SPACING
+   ========================================== */
+.typewriter-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: center;
+    margin: 16px 0 0;
+}
+.typewriter-label {
+    color: #aaa;
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+/* Ensure hero images don't cause layout shift */
+.header-logo {
+    display: block;
+}
+
+/* Contact form status alert spacing */
+.form-status-alert {
+    margin-bottom: 16px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}

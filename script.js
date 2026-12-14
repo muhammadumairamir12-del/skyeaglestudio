@@ -3,12 +3,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const loader = document.getElementById('loaderScreen');
     if (loader) {
         // Smooth transition out
-        requestAnimationFrame(() => {
+        setTimeout(() => {
             loader.style.opacity = '0';
             loader.style.pointerEvents = 'none';
-            loader.style.display = 'none';
-            loader.setAttribute('aria-hidden', 'true');
-        });
+            setTimeout(() => {
+                loader.style.display = 'none';
+                loader.setAttribute('aria-hidden', 'true');
+            }, 400);
+        }, 500);
     }
 
     // ===== NAV ACTIVE STATE BASED ON CURRENT URL =====
@@ -150,18 +152,15 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // ===== FLOATING ORBS PARALLAX ON SCROLL =====
-    const parallaxElements = document.querySelectorAll('.orb');
-    let parallaxFrame = 0;
     window.addEventListener('scroll', () => {
-        if (parallaxFrame) return;
-        parallaxFrame = requestAnimationFrame(() => {
-            const scrolled = window.pageYOffset;
-            parallaxElements.forEach((element, index) => {
-                element.style.transform = `translateY(${scrolled * (index + 1) * 0.08}px)`;
-            });
-            parallaxFrame = 0;
+        const scrolled = window.pageYOffset;
+        const parallaxElements = document.querySelectorAll('.orb');
+        
+        parallaxElements.forEach((element, index) => {
+            const speed = (index + 1) * 0.08;
+            element.style.transform = `translateY(${scrolled * speed}px)`;
         });
-    }, { passive: true });
+    });
 
     // ===== CONTACT FORM (Realtime Database via firebase-public.js) =====
     const contactForm = document.getElementById('contactForm');
@@ -519,66 +518,24 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     };
 
+    // Optional remote enrichment. The Firestore SDK is imported only when this
+    // runs (on scroll / interaction), so the initial page load stays lean and
+    // local projects-data.js always renders even if Firebase is unreachable.
     window.mergeRemoteProjects = function() {
+        const local = window.projectsData || [];
         return new Promise((resolve) => {
-            if (!window.db) {
-                resolve(window.projectsData || []);
-                return;
-            }
-            window.db.collection('portfolioProjects').get()
-                .then((snapshot) => {
-                    const bySlug = {};
-                    (window.projectsData || []).forEach((p) => {
-                        if (p && p.slug) bySlug[p.slug] = Object.assign({}, p);
-                    });
-                    snapshot.forEach((doc) => {
-                        const data = doc.data();
-                        const slug = data.slug || doc.id;
-                        if (data.published === false || data.hidden === true) {
-                            delete bySlug[slug];
-                            return;
-                        }
-                        const local = bySlug[slug] || {};
-                        const merged = Object.assign({}, local, data, {
-                            slug: slug,
-                            firestoreId: doc.id
-                        });
-                        // Never let empty Firestore fields wipe richer local portfolio/case-study data
-                        [
-                            'liveUrl', 'imageUrl', 'imageUrl2', 'imageUrls',
-                            'challenge', 'problem', 'solution', 'outcome',
-                            'clientName', 'description', 'technologies', 'techStack',
-                            'name', 'industry', 'type', 'category'
-                        ].forEach((key) => {
-                            const remoteEmpty = merged[key] === '' || merged[key] == null
-                                || (Array.isArray(merged[key]) && !merged[key].length);
-                            if (remoteEmpty && local[key] !== undefined && local[key] !== ''
-                                && !(Array.isArray(local[key]) && !local[key].length)) {
-                                merged[key] = local[key];
-                            }
-                        });
-                        // Prefer local story copy when remote still contains old fee/PKR amounts
-                        ['challenge', 'problem', 'solution', 'outcome'].forEach((key) => {
-                            const remote = data[key];
-                            const localVal = local[key];
-                            if (localVal && remote && /PKR|\$\d|\d{1,3}k\b/i.test(String(remote))) {
-                                merged[key] = localVal;
-                            } else if (merged[key] && typeof window.stripProjectPrices === 'function') {
-                                merged[key] = window.stripProjectPrices(merged[key]);
-                            }
-                        });
-                        // Never surface project prices from Firestore on the public site
-                        delete merged.price;
-                        delete merged.priceWhy;
-                        bySlug[slug] = merged;
-                    });
-                    window.projectsData = Object.values(bySlug);
-                    resolve(window.projectsData);
-                })
-                .catch((err) => {
-                    console.warn("Remote projects merge skipped:", err);
-                    resolve(window.projectsData || []);
-                });
+            let settled = false;
+            const finish = (list) => {
+                if (settled) return;
+                settled = true;
+                window.projectsData = list;
+                resolve(list);
+            };
+            const timer = setTimeout(() => finish(local), 2500);
+            import('./firebase-projects.js')
+                .then((mod) => mod.mergeRemoteProjects(local))
+                .then((list) => { clearTimeout(timer); finish(list); })
+                .catch(() => { clearTimeout(timer); finish(local); });
         });
     };
 
@@ -787,7 +744,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (typeof window.renderJourneyCaseStudies === 'function' && document.getElementById('journeyCaseStudiesGrid')) {
         window.renderJourneyCaseStudies('journeyCaseStudiesGrid');
     }
-    window.mergeRemoteProjects().then(() => {
+    const applyMergedProjects = () => {
         bindPortfolioGrids();
         if (typeof window.enhanceJourneyStories === 'function' && document.querySelector('.journey-story')) {
             window.enhanceJourneyStories();
@@ -798,7 +755,31 @@ document.addEventListener('DOMContentLoaded', () => {
         if (typeof window.onProjectsMerged === 'function') {
             window.onProjectsMerged(window.projectsData);
         }
-    });
+    };
+
+    const hasProjectUI = !!(
+        document.getElementById('projectsGrid')
+        || document.getElementById('featuredProjectsGrid')
+        || document.getElementById('journeyCaseStudiesGrid')
+        || document.getElementById('relatedProjectsGrid')
+        || document.querySelector('.portfolio-grid, .demos-grid')
+    );
+
+    if (hasProjectUI && !window.__SKY_PROJECTS_MERGED__) {
+        let mergeStarted = false;
+        const mergeNow = () => {
+            if (mergeStarted) return;
+            mergeStarted = true;
+            window.__SKY_PROJECTS_MERGED__ = true;
+            window.mergeRemoteProjects().then(applyMergedProjects);
+        };
+        // Remote enrichment is optional: fetch only after the visitor actually
+        // scrolls or interacts, keeping first paint free of third-party code.
+        window.addEventListener('scroll', mergeNow, { once: true, passive: true });
+        window.addEventListener('pointerdown', mergeNow, { once: true, passive: true });
+        window.addEventListener('keydown', mergeNow, { once: true });
+        window.__SKY_MERGE_PROJECTS__ = mergeNow;
+    }
 
     // ===== 3D CARD TILT EFFECT =====
     function init3dTilt() {
