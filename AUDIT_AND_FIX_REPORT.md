@@ -72,6 +72,7 @@
 - **Pricing:** "projects start from $1,000 USD" disclosed on the contact form; guarantee/support section added ("Direct Founder Access, WhatsApp & Email Support, Lifetime Maintenance Options").
 - **Process:** 6-step development process section (Discovery → Launch).
 - **CTA:** "Book a free call" sticky button above the fold on mobile; "Start a Project" primary CTA in hero and nav.
+- **Projects page:** Contains case studies and project portfolio showcases. All stats/targeting respect the removal of "8+ Clients Served" from the front page.
 
 ### Step 5 — Quality
 - Responsive 320–1440px (tested via Lighthouse mobile + CSS media queries).
