@@ -773,8 +773,12 @@ document.addEventListener('DOMContentLoaded', () => {
             window.__SKY_PROJECTS_MERGED__ = true;
             window.mergeRemoteProjects().then(applyMergedProjects);
         };
-        // Remote enrichment is optional: fetch only after the visitor actually
-        // scrolls or interacts, keeping first paint free of third-party code.
+        // Apply cached remote projects immediately if available; otherwise fetch on first interaction.
+        try {
+            if (localStorage.getItem('ses_portfolio_projects_v1')) {
+                mergeNow();
+            }
+        } catch (_) { /* ignore */ }
         window.addEventListener('scroll', mergeNow, { once: true, passive: true });
         window.addEventListener('pointerdown', mergeNow, { once: true, passive: true });
         window.addEventListener('keydown', mergeNow, { once: true });

@@ -1,8 +1,21 @@
 /**
  * Public-site Firebase forms: contact queries + reviews (Realtime Database).
  * Paths match admin panel: queries, reviews_pending, reviews_approved.
+ *
+ * Reads use RTDB's public REST JSON endpoint + localStorage stale-while-revalidate
+ * caching so reviews render immediately without waiting for the Firebase SDK or
+ * WebSocket handshake. The RTDB SDK is lazy-loaded only on form submission.
  */
-import { db, ref, push, onValue } from "./firebase-rtdb.js";
+const RTDB_BASE = "https://skyeaglestudio-45886-default-rtdb.firebaseio.com";
+const REVIEWS_CACHE_KEY = "ses_reviews_approved_v1";
+
+let rtdbModulePromise = null;
+function getRtdb() {
+  if (!rtdbModulePromise) {
+    rtdbModulePromise = import("./firebase-rtdb.js");
+  }
+  return rtdbModulePromise;
+}
 
 const RATE_LIMIT_MS = 30000;
 const RATE_KEYS = {
@@ -211,6 +224,7 @@ function initContactForm() {
 
     setSubmitting(btn, true);
     try {
+      const { db, ref, push } = await getRtdb();
       const result = await push(ref(db, "queries"), payload);
       console.log("Contact inquiry saved to RTDB queries/", result && result.key);
       markSubmitted(RATE_KEYS.contact);
@@ -265,6 +279,7 @@ function initReviewForm() {
 
     setSubmitting(btn, true);
     try {
+      const { db, ref, push } = await getRtdb();
       await push(ref(db, "reviews_pending"), {
         name,
         rating,
@@ -371,6 +386,67 @@ function rowsFromSnapshot(val) {
     .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 }
 
+function readCachedReviews() {
+  try {
+    const raw = localStorage.getItem(REVIEWS_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+function writeCachedReviews(rows) {
+  try {
+    localStorage.setItem(REVIEWS_CACHE_KEY, JSON.stringify(rows));
+  } catch (_) { /* ignore */ }
+}
+
+let approvedReviewsFetch = null;
+function fetchApprovedReviews() {
+  if (!approvedReviewsFetch) {
+    approvedReviewsFetch = (async () => {
+      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), 4500) : null;
+      try {
+        const res = await fetch(RTDB_BASE + "/reviews_approved.json", {
+          cache: "no-store",
+          signal: controller ? controller.signal : undefined
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const val = await res.json();
+        const rows = rowsFromSnapshot(val);
+        writeCachedReviews(rows);
+        return rows;
+      } finally {
+        if (timer) clearTimeout(timer);
+        approvedReviewsFetch = null;
+      }
+    })();
+  }
+  return approvedReviewsFetch;
+}
+
+function loadApprovedReviews(onData, onError) {
+  const cached = readCachedReviews();
+  const cachedJson = cached ? JSON.stringify(cached) : null;
+  if (cached) {
+    onData(cached);
+  }
+  fetchApprovedReviews()
+    .then((fresh) => {
+      if (!cached || JSON.stringify(fresh) !== cachedJson) {
+        onData(fresh);
+      }
+    })
+    .catch((err) => {
+      if (!cached && typeof onError === "function") {
+        onError(err);
+      }
+    });
+}
+
 function initApprovedReviewsList() {
   const wrapper = $("reviewsWrapper");
   if (!wrapper || wrapper.dataset.rtdbBound === "true") return;
@@ -410,13 +486,14 @@ function initApprovedReviewsList() {
     sorted.forEach((r) => renderReviewCard(wrapper, r, { home: false }));
   }
 
-  onValue(ref(db, "reviews_approved"), (snap) => {
-    paint(rowsFromSnapshot(snap.val()));
-  }, (err) => {
-    console.error("Approved reviews load failed:", err && err.code, err);
-    wrapper.textContent = "";
-    emptyState(wrapper, "Reviews could not be loaded right now.");
-  });
+  loadApprovedReviews(
+    (list) => paint(list),
+    (err) => {
+      console.error("Approved reviews load failed:", err && err.message ? err.message : err);
+      wrapper.textContent = "";
+      emptyState(wrapper, "Reviews could not be loaded right now.");
+    }
+  );
 
   const sortSelect = $("reviewSortSelect");
   if (sortSelect && !sortSelect.dataset.rtdbBound) {
@@ -430,19 +507,22 @@ function initHomeReviews() {
   if (!home || home.dataset.rtdbBound === "true") return;
   home.dataset.rtdbBound = "true";
 
-  onValue(ref(db, "reviews_approved"), (snap) => {
-    const list = rowsFromSnapshot(snap.val()).slice(0, 3);
-    home.textContent = "";
-    if (!list.length) {
-      emptyState(home, "No approved reviews yet. Be the first to share your feedback!");
-      return;
+  loadApprovedReviews(
+    (rows) => {
+      const list = rows.slice(0, 3);
+      home.textContent = "";
+      if (!list.length) {
+        emptyState(home, "No approved reviews yet. Be the first to share your feedback!");
+        return;
+      }
+      list.forEach((r) => renderReviewCard(home, r, { home: true }));
+    },
+    (err) => {
+      console.error("Home reviews load failed:", err && err.message ? err.message : err);
+      home.textContent = "";
+      emptyState(home, "Reviews could not be loaded right now.");
     }
-    list.forEach((r) => renderReviewCard(home, r, { home: true }));
-  }, (err) => {
-    console.error("Home reviews load failed:", err && err.code, err);
-    home.textContent = "";
-    emptyState(home, "Reviews could not be loaded right now.");
-  });
+  );
 }
 
 function boot() {
