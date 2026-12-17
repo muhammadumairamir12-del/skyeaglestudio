@@ -460,11 +460,18 @@
                 return;
             }
 
+            let project = (window.projectsData || []).find(p => p.slug === slug);
+            if (project) {
+                renderCaseStudy(project);
+                if (typeof window.mergeRemoteProjects === 'function') {
+                    window.mergeRemoteProjects().catch(() => {});
+                }
+                return;
+            }
             if (typeof window.mergeRemoteProjects === 'function') {
                 await window.mergeRemoteProjects();
+                project = (window.projectsData || []).find(p => p.slug === slug);
             }
-
-            let project = (window.projectsData || []).find(p => p.slug === slug);
             if (!project && window.db) {
                 try {
                     const doc = await window.db.collection('portfolioProjects').doc(slug).get();
