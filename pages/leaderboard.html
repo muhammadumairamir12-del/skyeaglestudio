@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Global Student & Teacher Leaderboards — DoorSkill</title>
+<meta name="description" content="Track top learners and educators on DoorSkill’s transparent daily, weekly, monthly, and all-time leaderboards. Compete and earn XP for free."/>
+<link rel="canonical" href="https://www.doorskill.com/pages/leaderboard.html"/>
+<link rel="alternate" hreflang="en" href="https://www.doorskill.com/pages/leaderboard.html"/>
+<link rel="alternate" hreflang="x-default" href="https://www.doorskill.com/pages/leaderboard.html"/>
+<meta property="og:title" content="Global Student &amp; Teacher Leaderboards — DoorSkill"/>
+<meta property="og:description" content="Track top learners and educators on DoorSkill’s transparent daily, weekly, monthly, and all-time leaderboards. Compete and earn XP for free."/>
+<meta property="og:type" content="website"/>
+<meta property="og:url" content="https://www.doorskill.com/pages/leaderboard.html"/>
+<meta property="og:site_name" content="DoorSkill"/>
+<meta property="og:image" content="https://www.doorskill.com/assets/og-preview.png"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:image" content="https://www.doorskill.com/assets/og-preview.png"/>
+<meta name="twitter:title" content="Global Student &amp; Teacher Leaderboards — DoorSkill"/>
+<meta name="twitter:description" content="Track top learners and educators on DoorSkill’s transparent daily, weekly, monthly, and all-time leaderboards. Compete and earn XP for free."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin/>
+<script type="application/ld+json" data-seo="breadcrumb">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.doorskill.com/"},{"@type":"ListItem","position":2,"name":"Global Student & Teacher Leaderboards","item":"https://www.doorskill.com/pages/leaderboard.html"}]}</script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png"/>
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png"/>
+<link rel="stylesheet" href="../assets/shared.css"/>
+<style>
+.lb-hero{padding:116px 5% 52px;background:linear-gradient(135deg,#fff 0%,var(--pink-bg) 50%,var(--rose-lt) 100%);text-align:center;border-bottom:1px solid var(--border);}
+.aud-switch{display:inline-flex;background:#fff;border:1.5px solid var(--border);border-radius:999px;padding:4px;gap:4px;margin-top:22px;}
+.aud-btn{padding:10px 22px;border-radius:999px;border:none;background:transparent;color:var(--mid);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s;}
+.aud-btn.active{background:var(--rose);color:#fff;box-shadow:0 4px 12px rgba(244,63,94,.25);}
+.lb-controls{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:24px;}
+.period-tabs{display:flex;gap:8px;flex-wrap:wrap;}
+.ptab{padding:9px 18px;border-radius:999px;border:1.5px solid var(--border);background:#fff;color:var(--mid);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s;}
+.ptab.active{background:var(--rose);border-color:var(--rose);color:#fff;}
+.stu-cell{display:flex;align-items:center;gap:10px;}
+.stu-ava{width:34px;height:34px;border-radius:50%;background:var(--rose-lt);color:var(--rose);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;}
+</style>
+</head>
+<body>
+<div id="navMount"></div>
+
+<section class="lb-hero">
+  <div class="section-tag">🏆 Verified Rankings & Separate Tracks</div>
+  <h1 style="font-family:'Playfair Display',serif;font-size:clamp(2rem,4.5vw,3rem);font-weight:900;color:var(--dark);margin-bottom:12px;">Global Skill Leaderboards</h1>
+  <p style="font-size:16px;color:var(--mid);max-width:620px;margin:0 auto;">Students and teachers compete in separate, fair rankings backed by server-verified assessments and transparent criteria.</p>
+  <div class="aud-switch">
+    <button class="aud-btn active" id="aud-student" onclick="setAudience('student')">🎓 Student Rankings</button>
+    <button class="aud-btn" id="aud-teacher" onclick="setAudience('teacher')">👨‍🏫 Teacher Rankings</button>
+  </div>
+</section>
+
+<section class="ds-section">
+  <div class="container">
+    <div class="lb-controls">
+      <div class="period-tabs">
+        <button class="ptab" id="tab-daily" onclick="setPeriod('daily')">Daily</button>
+        <button class="ptab active" id="tab-weekly" onclick="setPeriod('weekly')">Weekly</button>
+        <button class="ptab" id="tab-monthly" onclick="setPeriod('monthly')">Monthly</button>
+        <button class="ptab" id="tab-alltime" onclick="setPeriod('alltime')">All-Time</button>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+        <select id="skillFilter" class="form-select" style="width:auto;min-width:220px;" onchange="loadRankings()">
+          <option value="all">All Skills (Global)</option>
+        </select>
+        <a href="competitions.html" class="btn btn-outline btn-sm">Enter Competitions →</a>
+      </div>
+    </div>
+
+    <div class="card" style="overflow:hidden;" id="lbTableWrap">
+      <div class="empty-state p-28">
+        <div class="empty-icon">🏆</div>
+        <h3>Loading Leaderboard...</h3>
+      </div>
+    </div>
+
+    <div class="card p-24 mt-24" id="fairnessNote" style="background:var(--pink-bg);">
+      <strong style="font-size:14px;color:var(--dark);">⚖️ Transparent Ranking & Tie-Break Rules</strong>
+      <p style="font-size:13px;color:var(--mid);margin-top:6px;line-height:1.65;" id="fairnessText">
+        Student rankings use server-verified assessment scores, accuracy %, and completion speed tie-breakers. Zero fake records or paid boosts.
+      </p>
+    </div>
+
+    <!-- Rewards & Recognition Guide -->
+    <div style="margin-top:48px;">
+      <div class="section-header">
+        <div class="section-tag">🌟 Rewards System</div>
+        <h2 class="section-title">Earn Badges, Medals & Certificates</h2>
+      </div>
+      <div class="grid-4">
+        <div class="card p-24 text-center">
+          <div style="font-size:38px;margin-bottom:10px;">🎖️</div>
+          <h3 style="font-size:16px;font-weight:700;margin-bottom:6px;">Digital Badges</h3>
+          <p style="font-size:13px;color:var(--muted);">Unlock badges for streaks, 100% accuracy, XP milestones, and academy mastery.</p>
+        </div>
+        <div class="card p-24 text-center">
+          <div style="font-size:38px;margin-bottom:10px;">🥇</div>
+          <h3 style="font-size:16px;font-weight:700;margin-bottom:6px;">Competition Medals</h3>
+          <p style="font-size:13px;color:var(--muted);">Top 3 performers in published competitions earn Gold, Silver, and Bronze medals.</p>
+        </div>
+        <div class="card p-24 text-center">
+          <div style="font-size:38px;margin-bottom:10px;">🏅</div>
+          <h3 style="font-size:16px;font-weight:700;margin-bottom:6px;">Verified Certificates</h3>
+          <p style="font-size:13px;color:var(--muted);">Complete courses and training tracks to receive verifiable DoorSkill certificates.</p>
+        </div>
+        <div class="card p-24 text-center">
+          <div style="font-size:38px;margin-bottom:10px;">⚖️</div>
+          <h3 style="font-size:16px;font-weight:700;margin-bottom:6px;">100% Merit-Based</h3>
+          <p style="font-size:13px;color:var(--muted);">No paid entry, no bought rank boosts, and separate Student vs Teacher tracks.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="footerMount"></div>
+
+<script src="../assets/shared.js"></script>
+<script>
+document.getElementById('navMount').innerHTML = getNavHTML('leaderboard', '../');
+document.getElementById('footerMount').innerHTML = getFooterHTML('../');
+initNavScroll();
+initMobileMenu();
+
+const sf = document.getElementById('skillFilter');
+DS_CATEGORIES.forEach(cat => {
+  cat.skills.forEach(s => {
+    const opt = document.createElement('option');
+    opt.value = s;
+    opt.textContent = `${cat.icon} ${s}`;
+    sf.appendChild(opt);
+  });
+});
+</script>
+<script type="module">
+import { collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { db } from "../assets/services/firebase-client.js";
+import { fetchRankings } from "../assets/services/competition-service.js";
+
+let currentAudience = 'student';
+let currentPeriod = 'weekly';
+
+window.setAudience = function(aud) {
+  currentAudience = aud;
+  document.getElementById('aud-student').className = aud === 'student' ? 'aud-btn active' : 'aud-btn';
+  document.getElementById('aud-teacher').className = aud === 'teacher' ? 'aud-btn active' : 'aud-btn';
+  document.getElementById('fairnessText').textContent = aud === 'teacher'
+    ? 'Teacher rankings use verified teaching outcomes, student pass rates, verified student feedback, quality audits, and teacher challenges — never raw follower counts.'
+    : 'Student rankings use server-verified assessment scores, accuracy %, and completion speed tie-breakers. Zero fake records or paid boosts.';
+  window.loadRankings();
+};
+
+window.setPeriod = function(period) {
+  currentPeriod = period;
+  ['daily', 'weekly', 'monthly', 'alltime'].forEach(p => {
+    document.getElementById('tab-' + p).className = p === period ? 'ptab active' : 'ptab';
+  });
+  window.loadRankings();
+};
+
+window.loadRankings = async function() {
+  const wrap = document.getElementById('lbTableWrap');
+  const skill = document.getElementById('skillFilter').value;
+  wrap.innerHTML = '<div style="text-align:center;padding:40px;"><div class="spin"></div></div>';
+
+  try {
+    let rows = await fetchRankings({ audience: currentAudience, period: currentPeriod, skillId: skill });
+
+    // Legacy fallback for existing leaderboard collection
+    if (rows.length === 0 && currentAudience === 'student') {
+      const snap = await getDocs(query(collection(db, 'leaderboard'), where('period', '==', currentPeriod)));
+      rows = snap.docs.map(d => d.data())
+        .filter(r => skill === 'all' || (r.skillName || '').toLowerCase() === skill.toLowerCase())
+        .sort((a, b) => (b.points || 0) - (a.points || 0))
+        .map((r, i) => ({
+          rank: i + 1,
+          name: r.studentName || 'Student',
+          skillId: r.skillName || 'General',
+          score: r.points || 0,
+          xp: r.points || 0,
+          testsCompleted: r.testsCompleted || 0,
+          level: r.level || 1
+        }));
+    }
+
+    if (rows.length === 0) {
+      wrap.innerHTML = `<div class="empty-state p-28">
+        <div class="empty-icon">🏆</div>
+        <h3>No Verified ${currentAudience === 'teacher' ? 'Teacher' : 'Student'} Rankings Yet</h3>
+        <p>Empty leaderboards stay honest until real verified assessments or competitions are completed.</p>
+        <a href="competitions.html" class="btn btn-fill btn-sm">Enter a Competition →</a>
+      </div>`;
+      return;
+    }
+
+    wrap.innerHTML = `
+      <div style="overflow-x:auto;">
+        <table class="ds-table">
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>${currentAudience === 'teacher' ? 'Teacher' : 'Student'}</th>
+              <th>Skill</th>
+              <th>Score / XP</th>
+              <th>Level</th>
+              <th>Assessments</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map((r, i) => {
+              const rank = r.rank || (i + 1);
+              const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
+              const init = (r.name || 'U').split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+              return `<tr>
+                <td style="font-size:17px;font-weight:800;">${medal}</td>
+                <td><div class="stu-cell"><div class="stu-ava">${escapeHTML(init)}</div><strong>${escapeHTML(r.name || 'Participant')}</strong></div></td>
+                <td><span class="badge">${escapeHTML(r.skillId || 'General')}</span></td>
+                <td style="color:var(--rose);font-weight:800;">⭐ ${(r.score || 0).toLocaleString()} <span style="font-size:11px;color:var(--muted);">(${(r.xp || 0).toLocaleString()} XP)</span></td>
+                <td>Lv.${r.level || 1}</td>
+                <td>${r.testsCompleted || 0}</td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>`;
+  } catch (e) {
+    wrap.innerHTML = `<div class="empty-state p-28">
+      <div class="empty-icon">🏆</div>
+      <h3>No Rankings Available Yet</h3>
+      <p>Complete timed assessments or competitions to earn verified rankings.</p>
+      <a href="competitions.html" class="btn btn-fill btn-sm">Explore Competitions →</a>
+    </div>`;
+  }
+};
+
+const p = new URLSearchParams(window.location.search);
+if (p.get('skill')) sf.value = p.get('skill');
+if (p.get('audience') === 'teacher') window.setAudience('teacher');
+else window.loadRankings();
+</script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Contact Us — Support, Feedback &amp; Inquiries | DoorSkill</title>
+<meta name="description" content="Contact the DoorSkill team for learner support, teacher applications, content corrections, privacy inquiries, or educational partnerships."/>
+<link rel="canonical" href="https://www.doorskill.com/pages/contact.html"/>
+<link rel="alternate" hreflang="en" href="https://www.doorskill.com/pages/contact.html"/>
+<link rel="alternate" hreflang="x-default" href="https://www.doorskill.com/pages/contact.html"/>
+<meta property="og:title" content="Contact Us — Support, Feedback &amp; Inquiries | DoorSkill"/>
+<meta property="og:description" content="Contact the DoorSkill team for learner support, teacher applications, content corrections, privacy inquiries, or educational partnerships."/>
+<meta property="og:type" content="website"/>
+<meta property="og:url" content="https://www.doorskill.com/pages/contact.html"/>
+<meta property="og:site_name" content="DoorSkill"/>
+<meta property="og:image" content="https://www.doorskill.com/assets/og-preview.png"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="Contact Us — Support, Feedback &amp; Inquiries | DoorSkill"/>
+<meta name="twitter:description" content="Contact the DoorSkill team for learner support, teacher applications, content corrections, privacy inquiries, or educational partnerships."/>
+<meta name="twitter:image" content="https://www.doorskill.com/assets/og-preview.png"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<script type="application/ld+json" data-seo="breadcrumb">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.doorskill.com/"},{"@type":"ListItem","position":2,"name":"Contact Us","item":"https://www.doorskill.com/pages/contact.html"}]}</script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png"/>
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png"/>
+<link rel="stylesheet" href="../assets/shared.css"/>
+</head>
+<body>
+<div id="navMount"></div>
+<section style="padding:116px 5% 44px;background:linear-gradient(135deg,#fff 0%,var(--pink-bg) 50%,var(--rose-lt) 100%);text-align:center;border-bottom:1px solid var(--border);">
+  <div class="section-tag">Contact &amp; Support</div>
+  <h1 style="font-family:'Playfair Display',serif;font-size:clamp(2rem,4vw,2.8rem);font-weight:900;color:var(--dark);margin-bottom:10px;">Contact DoorSkill</h1>
+  <p style="font-size:15px;color:var(--mid);max-width:600px;margin:0 auto;">Questions about free courses, teacher review, certificates, or privacy? Reach our team anytime.</p>
+</section>
+<main class="ds-section">
+  <div class="container" style="max-width:860px;">
+    <div class="grid-2" style="gap:24px;align-items:start;">
+      <div class="card p-28">
+        <h2 style="font-size:19px;font-weight:800;margin-bottom:12px;">Direct Contact</h2>
+        <p style="font-size:14px;color:var(--mid);line-height:1.7;margin-bottom:16px;">Email our editorial and support team directly for the fastest response:</p>
+        <p style="font-size:15px;margin-bottom:12px;"><strong>Email:</strong> <a href="mailto:hello@doorskill.com" style="color:var(--rose-dk);font-weight:700;">hello@doorskill.com</a></p>
+        <p style="font-size:13px;color:var(--muted);line-height:1.6;">Typical response window: 1–2 business days. For copyright or attribution corrections, include the course URL and repository reference.</p>
+      </div>
+      <div class="card p-28">
+        <h2 style="font-size:19px;font-weight:800;margin-bottom:12px;">Send a Message</h2>
+        <div class="msg-box" id="contactMsg" role="alert"></div>
+        <form id="contactForm" novalidate>
+          <div class="form-group"><label class="form-label" for="cName">Your Name *</label><input type="text" id="cName" class="form-input" required/></div>
+          <div class="form-group"><label class="form-label" for="cEmail">Email Address *</label><input type="email" id="cEmail" class="form-input" required/></div>
+          <div class="form-group"><label class="form-label" for="cBody">Message *</label><textarea id="cBody" class="form-textarea" rows="4" required></textarea></div>
+          <button type="submit" class="btn btn-fill btn-full">Compose Email →</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</main>
+<div id="footerMount"></div>
+<script src="../assets/firebase-config.js"></script>
+<script src="../assets/shared.js"></script>
+<script>
+document.getElementById('navMount').innerHTML = getNavHTML('', '../');
+document.getElementById('footerMount').innerHTML = getFooterHTML('../');
+initNavScroll();
+initMobileMenu();
+document.getElementById('contactForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const name = document.getElementById('cName').value.trim();
+  const email = document.getElementById('cEmail').value.trim();
+  const body = document.getElementById('cBody').value.trim();
+  if (!name || !email || !body) return showMsg('contactMsg', 'error', 'Please fill in your name, email, and message.');
+  const subject = encodeURIComponent('DoorSkill Inquiry from ' + name);
+  const mailBody = encodeURIComponent('Name: ' + name + '\nEmail: ' + email + '\n\n' + body);
+  window.location.href = 'mailto:hello@doorskill.com?subject=' + subject + '&body=' + mailBody;
+  showMsg('contactMsg', 'success', 'Opening your email client to send to hello@doorskill.com.');
+});
+</script>
+</body>
+</html>

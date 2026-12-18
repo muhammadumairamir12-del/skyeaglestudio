@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Skill Categories — Browse Free Skill Tracks | DoorSkill</title>
+<meta name="description" content="Browse free skill categories on DoorSkill: Technology, Design, Business, Languages, Trades, and Professional Growth. Pick a category and start learning."/>
+<link rel="canonical" href="https://www.doorskill.com/pages/categories.html"/>
+<link rel="alternate" hreflang="en" href="https://www.doorskill.com/pages/categories.html"/>
+<link rel="alternate" hreflang="x-default" href="https://www.doorskill.com/pages/categories.html"/>
+<meta property="og:title" content="Skill Categories — Browse Free Skill Tracks | DoorSkill"/>
+<meta property="og:description" content="Browse free skill categories on DoorSkill: Technology, Design, Business, Languages, Trades, and Professional Growth. Pick a category and start learning."/>
+<meta property="og:type" content="website"/>
+<meta property="og:url" content="https://www.doorskill.com/pages/categories.html"/>
+<meta property="og:site_name" content="DoorSkill"/>
+<meta property="og:image" content="https://www.doorskill.com/assets/og-preview.png"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:image" content="https://www.doorskill.com/assets/og-preview.png"/>
+<meta name="twitter:title" content="Skill Categories — Browse Free Skill Tracks | DoorSkill"/>
+<meta name="twitter:description" content="Browse free skill categories on DoorSkill: Technology, Design, Business, Languages, Trades, and Professional Growth. Pick a category and start learning."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin/>
+<script type="application/ld+json" data-seo="breadcrumb">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.doorskill.com/"},{"@type":"ListItem","position":2,"name":"Skill Categories","item":"https://www.doorskill.com/pages/categories.html"}]}</script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png"/>
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png"/>
+<link rel="stylesheet" href="../assets/shared.css"/>
+<style>
+.cat-hero{padding:116px 5% 56px;background:linear-gradient(135deg,#fff 0%,var(--pink-bg) 50%,var(--rose-lt) 100%);text-align:center;border-bottom:1px solid var(--border);}
+.cat-hero h1{font-family:'Playfair Display',serif;font-size:clamp(2rem,4.5vw,3rem);font-weight:900;color:var(--dark);margin-bottom:12px;}
+.cat-hero p{font-size:16px;color:var(--mid);max-width:580px;margin:0 auto;}
+.cat-card-lg{background:#fff;border:1.5px solid var(--border);border-radius:var(--r-xl);padding:28px;transition:all .28s;display:flex;flex-direction:column;justify-content:space-between;}
+.cat-card-lg:hover{transform:translateY(-5px);border-color:var(--rose-md);box-shadow:var(--shadow);}
+.cat-ico-lg{width:64px;height:64px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:32px;margin-bottom:18px;}
+.skill-chip{display:inline-block;padding:5px 12px;border-radius:999px;background:var(--pink-bg);border:1px solid var(--border);font-size:12px;font-weight:600;color:var(--mid);text-decoration:none;transition:all .2s;}
+.skill-chip:hover{background:var(--rose-lt);border-color:var(--rose);color:var(--rose);}
+</style>
+</head>
+<body>
+<div id="navMount"></div>
+
+<section class="cat-hero">
+  <div class="section-tag">📚 Skill Directory</div>
+  <h1>Explore Skill Categories</h1>
+  <p>From software engineering and AI to practical trades and languages — choose any category and start learning free.</p>
+</section>
+
+<section class="ds-section">
+  <div class="container">
+    <div class="grid-3" id="categoriesGrid"></div>
+  </div>
+</section>
+
+<section class="ds-section ds-section-alt">
+  <div class="container text-center">
+    <div class="section-tag">🎓 Teach on DoorSkill</div>
+    <h2 class="section-title">Have a Skill to Share?</h2>
+    <p class="section-sub" style="margin:0 auto 24px;">DoorSkill supports any skill. Apply as a teacher and share your expertise with students globally.</p>
+    <a href="../auth/teacher-apply.html" class="btn btn-fill btn-lg">Apply to Become a Teacher →</a>
+  </div>
+</section>
+
+<div id="footerMount"></div>
+
+<script src="../assets/shared.js"></script>
+<script>
+document.getElementById('navMount').innerHTML = getNavHTML('categories', '../');
+document.getElementById('footerMount').innerHTML = getFooterHTML('../');
+initNavScroll();
+initMobileMenu();
+</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const app = initializeApp(DS_FIREBASE_CONFIG);
+const db  = getFirestore(app);
+
+const catDescriptions = {
+  'ai-engineering': 'Learn AI fundamentals, generative AI, ChatGPT & Gemini, prompt engineering, AI automation, and AI agents.',
+  'web-development': 'Build responsive websites and full-stack apps with HTML, CSS, JavaScript, Git, React, APIs, and databases.',
+  'python-programming': 'Master Python fundamentals, data structures, OOP, automation, APIs, file handling, and real-world projects.',
+  'graphic-design': 'Learn typography, color theory, layouts, Canva, GIMP/Photoshop, Inkscape/Illustrator, and brand identity.',
+  'ui-ux-design': 'Design intuitive products with UX research, wireframes, Figma, prototypes, design systems, and usability testing.',
+  'digital-marketing': 'Grow audiences with SEO, keyword research, content marketing, social media, Google Ads, analytics, and email.',
+  'freelancing': 'Launch a remote career on Fiverr & Upwork with strong portfolios, winning proposals, pricing, and client skills.',
+  'video-editing': 'Edit compelling stories with cuts, transitions, audio, subtitles, CapCut, OpenShot/Premiere, and color grading.',
+  'business-entrepreneurship': 'Plan, launch, and scale businesses with market research, customer acquisition, sales, and budgeting.',
+  'english-communication': 'Improve English grammar, vocabulary, pronunciation, writing, presentations, and job/client interviews.'
+};
+
+async function loadCategories() {
+  const cats = DS_CATEGORIES.map(c => ({
+    ...c,
+    description: catDescriptions[c.id] || `Explore free courses and daily tests in ${c.name}.`
+  }));
+
+  try {
+    const snap = await getDocs(collection(db, 'categories'));
+    snap.forEach(d => {
+      const cd = d.data();
+      const idx = cats.findIndex(c => c.id === d.id || c.name.toLowerCase() === (cd.name || '').toLowerCase());
+      if (idx === -1 && cd.name) {
+        cats.push({
+          id: d.id,
+          name: cd.name,
+          icon: cd.icon || '📚',
+          color: '#FFF0F5',
+          description: cd.description || `Explore free courses and resources in ${cd.name}.`,
+          skills: []
+        });
+      } else if (idx >= 0 && cd.description) {
+        cats[idx].description = cd.description;
+      }
+    });
+
+    const skillSnap = await getDocs(collection(db, 'skills'));
+    skillSnap.forEach(d => {
+      const sd = d.data();
+      const cat = cats.find(c => c.id === sd.categoryId || c.name === sd.categoryId);
+      if (cat && sd.name && !cat.skills.includes(sd.name)) {
+        cat.skills.push(sd.name);
+      }
+    });
+  } catch (e) {}
+
+  document.getElementById('categoriesGrid').innerHTML = cats.map(c => `
+    <div class="cat-card-lg">
+      <div>
+        <div class="cat-ico-lg" style="background:${c.color};">${c.icon}</div>
+        <h3 style="font-family:'Playfair Display',serif;font-size:22px;font-weight:900;color:var(--dark);margin-bottom:8px;">${c.name}</h3>
+        <p style="font-size:14px;color:var(--mid);line-height:1.6;margin-bottom:16px;">${c.description}</p>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px;">
+          ${(c.skills || []).slice(0, 6).map(s => `<a href="skill.html?id=${encodeURIComponent(s.toLowerCase().replace(/[^a-z0-9]+/g, '-'))}&name=${encodeURIComponent(s)}" class="skill-chip">${s}</a>`).join('')}
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-top:14px;border-top:1px solid var(--border);">
+        <span style="font-size:12px;font-weight:700;color:var(--muted);">${(c.skills || []).length} Skills</span>
+        <a href="category.html?id=${encodeURIComponent(c.id)}" class="btn btn-fill btn-sm">Explore Category →</a>
+      </div>
+    </div>`).join('');
+}
+
+loadCategories();
+</script>
+</body>
+</html>

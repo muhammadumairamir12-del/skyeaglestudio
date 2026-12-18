@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Explore Category Skills & Free Courses — DoorSkill</title>
+<meta name="description" content="View curated free skills, structured lessons, practice quizzes, and verified teachers in this DoorSkill learning category. Start learning free today."/>
+<link rel="canonical" href="https://www.doorskill.com/pages/category.html"/>
+<link rel="alternate" hreflang="en" href="https://www.doorskill.com/pages/category.html"/>
+<link rel="alternate" hreflang="x-default" href="https://www.doorskill.com/pages/category.html"/>
+<meta property="og:title" content="Explore Category Skills &amp; Free Courses — DoorSkill"/>
+<meta property="og:description" content="View curated free skills, structured lessons, practice quizzes, and verified teachers in this DoorSkill learning category. Start learning free today."/>
+<meta property="og:type" content="website"/>
+<meta property="og:url" content="https://www.doorskill.com/pages/category.html"/>
+<meta property="og:site_name" content="DoorSkill"/>
+<meta property="og:image" content="https://www.doorskill.com/assets/og-preview.png"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:image" content="https://www.doorskill.com/assets/og-preview.png"/>
+<meta name="twitter:title" content="Explore Category Skills &amp; Free Courses — DoorSkill"/>
+<meta name="twitter:description" content="View curated free skills, structured lessons, practice quizzes, and verified teachers in this DoorSkill learning category. Start learning free today."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin/>
+<script type="application/ld+json" data-seo="breadcrumb">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.doorskill.com/"},{"@type":"ListItem","position":2,"name":"Explore Category Skills & Free Courses","item":"https://www.doorskill.com/pages/category.html"}]}</script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png"/>
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png"/>
+<link rel="stylesheet" href="../assets/shared.css"/>
+<style>
+.cat-banner{padding:116px 5% 56px;background:linear-gradient(135deg,#fff 0%,var(--pink-bg) 50%,var(--rose-lt) 100%);border-bottom:1px solid var(--border);}
+.breadcrumb{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-bottom:16px;}
+.breadcrumb a{color:var(--rose);text-decoration:none;font-weight:600;}
+</style>
+</head>
+<body>
+<div id="navMount"></div>
+
+<section class="cat-banner">
+  <div class="container">
+    <div class="breadcrumb"><a href="../index.html">Home</a> / <a href="categories.html">Categories</a> / <span id="crumbCat">Category</span></div>
+    <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
+      <div id="catIcon" style="width:72px;height:72px;border-radius:20px;background:#fff;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:38px;">📚</div>
+      <div>
+        <h1 style="font-family:'Playfair Display',serif;font-size:clamp(1.8rem,4vw,2.8rem);font-weight:900;color:var(--dark);margin-bottom:6px;" id="catTitle">Loading Category...</h1>
+        <p style="font-size:15px;color:var(--mid);max-width:600px;" id="catDesc">Discover free skills and courses in this category.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ds-section">
+  <div class="container">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:24px;">
+      <h2 style="font-family:'Playfair Display',serif;font-size:24px;font-weight:900;color:var(--dark);">Skills in this Category</h2>
+      <a href="explore.html" class="btn btn-ghost btn-sm">Explore All Skills →</a>
+    </div>
+    <div class="grid-auto" id="catSkillsGrid"></div>
+  </div>
+</section>
+
+<section class="ds-section ds-section-alt">
+  <div class="container">
+    <h2 style="font-family:'Playfair Display',serif;font-size:24px;font-weight:900;color:var(--dark);margin-bottom:20px;">Available Free Courses</h2>
+    <div class="grid-3" id="catCoursesGrid">
+      <div class="empty-state card p-24" style="grid-column:1/-1;">
+        <div class="empty-icon">📖</div>
+        <h3>Checking Courses...</h3>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="footerMount"></div>
+
+<script src="../assets/shared.js"></script>
+<script>
+document.getElementById('navMount').innerHTML = getNavHTML('categories', '../');
+document.getElementById('footerMount').innerHTML = getFooterHTML('../');
+initNavScroll();
+initMobileMenu();
+</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getFirestore, collection, doc, getDoc, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const app = initializeApp(DS_FIREBASE_CONFIG);
+const db  = getFirestore(app);
+
+const params = new URLSearchParams(window.location.search);
+const catId = params.get('id') || 'technology';
+
+async function loadCategoryPage() {
+  let cat = DS_CATEGORIES.find(c => c.id === catId || c.name.toLowerCase() === catId.toLowerCase());
+  try {
+    const cSnap = await getDoc(doc(db, 'categories', catId));
+    if (cSnap.exists()) {
+      const d = cSnap.data();
+      cat = { id: cSnap.id, name: d.name || catId, icon: d.icon || '📚', color: '#FFF0F5', description: d.description || '', skills: cat ? cat.skills : [] };
+    }
+  } catch (e) {}
+
+  if (!cat) {
+    cat = { id: catId, name: catId.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase()), icon: '📚', color: '#FFF0F5', skills: [] };
+  }
+
+  document.title = `${cat.name} — DoorSkill`;
+  document.getElementById('crumbCat').textContent = cat.name;
+  document.getElementById('catIcon').textContent = cat.icon;
+  document.getElementById('catIcon').style.background = cat.color || '#FFF0F5';
+  document.getElementById('catTitle').textContent = cat.name;
+  if (cat.description) document.getElementById('catDesc').textContent = cat.description;
+
+  const skillItems = (cat.skills || []).map(s => ({
+    id: s.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+    name: s,
+    icon: cat.icon,
+    description: `Learn ${s} free with structured lessons, tests, and certificates.`
+  }));
+
+  try {
+    const skillSnap = await getDocs(collection(db, 'skills'));
+    skillSnap.forEach(d => {
+      const sd = d.data();
+      if (sd.categoryId === cat.id || sd.categoryId === cat.name) {
+        const idx = skillItems.findIndex(x => x.name.toLowerCase() === (sd.name || '').toLowerCase());
+        const item = { id: d.id, name: sd.name, icon: sd.icon || cat.icon, description: sd.description || `Master ${sd.name} with free courses and practice tests.` };
+        if (idx >= 0) skillItems[idx] = item;
+        else skillItems.push(item);
+      }
+    });
+  } catch (e) {}
+
+  const skillsGrid = document.getElementById('catSkillsGrid');
+  if (skillItems.length === 0) {
+    skillsGrid.innerHTML = `<div class="empty-state card p-24" style="grid-column:1/-1;"><div class="empty-icon">${cat.icon}</div><h3>No Skills Listed Yet</h3><p>Check back soon or explore other categories.</p><a href="categories.html" class="btn btn-fill btn-sm">All Categories</a></div>`;
+  } else {
+    skillsGrid.innerHTML = skillItems.map(s => `
+      <div class="card p-24" style="display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <div style="font-size:32px;margin-bottom:10px;">${s.icon}</div>
+          <h3 style="font-size:17px;font-weight:700;color:var(--dark);margin-bottom:6px;">${s.name}</h3>
+          <p style="font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:16px;">${s.description}</p>
+        </div>
+        <a href="skill.html?id=${encodeURIComponent(s.id)}&name=${encodeURIComponent(s.name)}" class="btn btn-outline btn-sm btn-full">Start Learning →</a>
+      </div>`).join('');
+  }
+
+  // Courses in this category
+  const coursesGrid = document.getElementById('catCoursesGrid');
+  try {
+    const cSnap = await getDocs(query(collection(db, 'courses'), where('status', '==', 'published')));
+    const matching = [];
+    cSnap.forEach(d => {
+      const cd = d.data();
+      const statusOk = cd.status === 'published';
+      const catMatch = (cd.skillCategory || '').toLowerCase() === cat.name.toLowerCase() || cd.categoryId === cat.id;
+      if (statusOk && catMatch) matching.push({ id: d.id, ...cd });
+    });
+    if (matching.length === 0) {
+      coursesGrid.innerHTML = `<div class="empty-state card p-24" style="grid-column:1/-1;"><div class="empty-icon">🎓</div><h3>Courses Coming Soon</h3><p>Approved teachers are preparing free courses for ${cat.name}. Want to teach this skill?</p><a href="../auth/teacher-apply.html" class="btn btn-fill btn-sm">Become a Teacher →</a></div>`;
+    } else {
+      coursesGrid.innerHTML = matching.map(c => `
+        <div class="card" style="overflow:hidden;">
+          <div style="height:110px;background:var(--pink-bg);display:flex;align-items:center;justify-content:center;font-size:44px;">${c.thumbnail || cat.icon}</div>
+          <div class="p-20">
+            <span class="badge mb-8">${c.skillName || cat.name}</span>
+            <h3 style="font-size:16px;font-weight:700;color:var(--dark);margin-bottom:6px;">${c.title}</h3>
+            <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">By ${c.teacherName || 'Instructor'} · ${c.lessonCount || 0} lessons</p>
+            <a href="course.html?id=${c.id}" class="btn btn-fill btn-sm btn-full">View Course →</a>
+          </div>
+        </div>`).join('');
+    }
+  } catch (e) {
+    coursesGrid.innerHTML = `<div class="empty-state card p-24" style="grid-column:1/-1;"><div class="empty-icon">📖</div><h3>No Courses Available Yet</h3></div>`;
+  }
+}
+
+loadCategoryPage();
+</script>
+</body>
+</html>

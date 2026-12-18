@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Sign In — DoorSkill</title>
+<meta name="description" content="Sign in to your DoorSkill account and continue your learning journey."/>
+<meta name="robots" content="noindex, follow"/>
+<link rel="canonical" href="https://www.doorskill.com/auth/login.html"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png"/>
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png"/>
+<link rel="stylesheet" href="../assets/shared.css"/>
+<link rel="stylesheet" href="../assets/auth.css"/>
+</head>
+<body class="auth-body">
+
+<div class="auth-shell">
+  <aside class="auth-brand">
+    <div class="auth-brand-inner">
+      <a href="../index.html" class="auth-logo-link" aria-label="DoorSkill home">
+        <img src="../assets/doorskill-logo.webp" alt="DoorSkill — Open the Door to Every Skill" class="auth-logo" width="268" height="72"/>
+      </a>
+      <p class="auth-brand-heading">Open the Door to <em>Every Skill.</em></p>
+      <p class="auth-brand-lead">A completely free learning platform where anyone can learn any skill — and anyone can teach.</p>
+      <ul class="auth-features">
+        <li>
+          <span class="af-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          </span>
+          <div><strong>10 core skill tracks</strong><small>Courses, lessons, PDFs and live classes.</small></div>
+        </li>
+        <li>
+          <span class="af-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          </span>
+          <div><strong>Trusted, reviewed teachers</strong><small>Every application is checked before approval.</small></div>
+        </li>
+        <li>
+          <span class="af-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+          </span>
+          <div><strong>Certificates &amp; badges</strong><small>Track progress and earn recognition.</small></div>
+        </li>
+      </ul>
+    </div>
+    <div class="auth-brand-foot">© <span id="brandYear">2026</span> DoorSkill. Open the Door to Every Skill.</div>
+  </aside>
+
+  <main class="auth-main">
+    <a href="../index.html" class="auth-back">← Back to home</a>
+
+    <div class="auth-card">
+      <span class="auth-eyebrow">Welcome back</span>
+      <h1 class="auth-title">Sign in to DoorSkill</h1>
+      <p class="auth-sub">Pick up where you left off and keep learning.</p>
+
+      <div class="msg-box" id="authMsg" role="alert" aria-live="polite"></div>
+
+      <form class="auth-form" id="loginForm" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="loginEmail">Email address</label>
+          <input type="email" id="loginEmail" class="form-input" placeholder="you@example.com"
+                 autocomplete="email" inputmode="email" spellcheck="false" required/>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="loginPassword">Password</label>
+          <div class="pw-wrap">
+            <input type="password" id="loginPassword" class="form-input" placeholder="Enter your password"
+                   autocomplete="current-password" required/>
+            <button type="button" class="pw-toggle" data-pw-toggle="loginPassword" aria-label="Show password">
+              <svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><path d="M1 1l22 22"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="auth-row">
+          <span class="auth-hint" style="margin:0;">You’ll stay signed in on this device</span>
+          <a class="auth-link" href="forgot-password.html">Forgot password?</a>
+        </div>
+
+        <button type="submit" class="btn btn-fill btn-full auth-submit" id="loginBtn">Sign In</button>
+      </form>
+
+      <div class="auth-divider">or continue with</div>
+
+      <button type="button" class="google-btn" id="googleBtn">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303C33.654 32.657 29.223 36 24 36c-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/>
+          <path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/>
+          <path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/>
+          <path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/>
+        </svg>
+        Continue with Google
+      </button>
+
+      <div class="auth-switch">New to DoorSkill? <a href="signup.html">Create an account</a></div>
+      <p class="auth-legal">Want to teach? <a href="teacher-apply.html">Apply as a teacher</a></p>
+    </div>
+  </main>
+</div>
+
+<div id="dsLoadOverlay" class="load-overlay">
+  <div class="load-card">
+    <div class="load-spinner"></div>
+    <div class="load-title" id="dsLoadTitle">Signing in...</div>
+    <div class="load-sub" id="dsLoadSub">Please wait</div>
+  </div>
+</div>
+
+<script src="../assets/firebase-config.js"></script>
+<script src="../assets/shared.js"></script>
+<script type="module">
+import {
+  signInWithEmail,
+  signInWithGoogle,
+  handleGoogleRedirect,
+  redirectIfSignedIn,
+  friendlyAuthError,
+  isValidEmail,
+  getLoginRateState,
+  recordLoginFailure,
+  clearLoginFailures
+} from "../assets/auth-service.js";
+
+document.getElementById('brandYear').textContent = new Date().getFullYear();
+
+const form      = document.getElementById('loginForm');
+const emailEl   = document.getElementById('loginEmail');
+const passEl    = document.getElementById('loginPassword');
+const loginBtn  = document.getElementById('loginBtn');
+const googleBtn = document.getElementById('googleBtn');
+const googleBtnHTML = googleBtn.innerHTML;
+let busy = false;
+
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (busy) return;
+
+  const email = emailEl.value.trim();
+  const password = passEl.value;
+  document.getElementById('authMsg').classList.remove('show');
+
+  if (!email) return showMsg('authMsg', 'error', 'Please enter your email address.');
+  if (!isValidEmail(email)) return showMsg('authMsg', 'error', 'Please enter a valid email address.');
+  if (!password) return showMsg('authMsg', 'error', 'Please enter your password.');
+
+  const rlKey = 'user_' + email.toLowerCase();
+  const rate = getLoginRateState(rlKey);
+  if (rate.locked) {
+    const mins = Math.max(1, Math.ceil(rate.retryAfterMs / 60000));
+    return showMsg('authMsg', 'error', `Too many failed login attempts (5/5). Please wait ${mins} minute(s) or reset your password.`);
+  }
+
+  setBusy(true, loginBtn, '<div class="btn-spinner"></div> Signing in...');
+  try {
+    const { target } = await signInWithEmail(email, password);
+    clearLoginFailures(rlKey);
+    showLoad('Welcome back!', 'Redirecting to your dashboard...');
+    window.location.replace(target);
+  } catch (error) {
+    hideLoad();
+    setBusy(false, loginBtn, 'Sign In');
+    const fail = recordLoginFailure(rlKey);
+    const baseMsg = friendlyAuthError(error);
+    const extra = fail.locked
+      ? ' Account temporarily locked for 15 minutes (5/5 attempts used).'
+      : ` (${fail.remaining} attempt${fail.remaining === 1 ? '' : 's'} remaining)`;
+    showMsg('authMsg', 'error', baseMsg + extra);
+  }
+});
+
+googleBtn.addEventListener('click', async () => {
+  if (busy) return;
+  document.getElementById('authMsg').classList.remove('show');
+  setBusy(true, googleBtn, '<div class="btn-spinner"></div> Connecting...');
+  try {
+    const result = await signInWithGoogle();
+    if (result && result.redirecting) return;
+    showLoad('Signed in with Google', 'Redirecting to your dashboard...');
+    window.location.replace(result.target);
+  } catch (error) {
+    setBusy(false, googleBtn, googleBtnHTML);
+    const cancelled = ['auth/popup-closed-by-user', 'auth/cancelled-popup-request'].includes(error.code);
+    showMsg('authMsg', cancelled ? 'info' : 'error', friendlyAuthError(error));
+  }
+});
+
+function setBusy(state, button, html) {
+  busy = state;
+  loginBtn.disabled = state;
+  googleBtn.disabled = state;
+  button.innerHTML = html;
+}
+
+(function boot() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('error') === 'banned') {
+    showMsg('authMsg', 'error', 'This account has been disabled. Please contact support.', 0);
+  }
+  if (params.get('registered') === '1') {
+    showMsg('authMsg', 'success', 'Your account is ready. Sign in to continue.', 0);
+  }
+
+  handleGoogleRedirect()
+    .then(result => {
+      if (result) {
+        showLoad('Welcome!', 'Redirecting to your dashboard...');
+        window.location.replace(result.target);
+        return true;
+      }
+      return false;
+    })
+    .catch(error => {
+      showMsg('authMsg', 'error', friendlyAuthError(error));
+      return false;
+    })
+    .then(handled => {
+      if (handled) return;
+      redirectIfSignedIn().then(redirected => {
+        if (redirected) return;
+        emailEl.focus();
+      });
+    });
+})();
+</script>
+</body>
+</html>

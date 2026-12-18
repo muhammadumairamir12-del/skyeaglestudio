@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Create Account — DoorSkill</title>
+<meta name="description" content="Create your free DoorSkill account and start learning any skill."/>
+<link rel="canonical" href="https://www.doorskill.com/auth/signup.html"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png"/>
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png"/>
+<link rel="stylesheet" href="../assets/shared.css"/>
+<link rel="stylesheet" href="../assets/auth.css"/>
+</head>
+<body class="auth-body">
+
+<div class="auth-shell">
+  <aside class="auth-brand">
+    <div class="auth-brand-inner">
+      <a href="../index.html" class="auth-logo-link" aria-label="DoorSkill home">
+        <img src="../assets/doorskill-logo.webp" alt="DoorSkill — Open the Door to Every Skill" class="auth-logo" width="268" height="72"/>
+      </a>
+      <p class="auth-brand-heading">Start learning <em>for free.</em></p>
+      <p class="auth-brand-lead">Create your account in seconds. No credit card, no subscription — just skills.</p>
+      <ul class="auth-features">
+        <li>
+          <span class="af-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>
+          </span>
+          <div><strong>Learn at your pace</strong><small>Video, PDF, written lessons and live classes.</small></div>
+        </li>
+        <li>
+          <span class="af-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 15 8.5l7 .8-5.2 4.7 1.5 6.9L12 17.5 5.7 20.9l1.5-6.9L2 9.3l7-.8z"/></svg>
+          </span>
+          <div><strong>Practice &amp; compete</strong><small>Daily tests, quizzes, leaderboards and competitions.</small></div>
+        </li>
+        <li>
+          <span class="af-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+          </span>
+          <div><strong>Earn certificates</strong><small>Show the world what you’ve learned.</small></div>
+        </li>
+      </ul>
+    </div>
+    <div class="auth-brand-foot">© <span id="brandYear">2026</span> DoorSkill. Open the Door to Every Skill.</div>
+  </aside>
+
+  <main class="auth-main">
+    <a href="../index.html" class="auth-back">← Back to home</a>
+
+    <div class="auth-card">
+      <span class="auth-eyebrow">Join free</span>
+      <h1 class="auth-title">Create your account</h1>
+      <p class="auth-sub">It takes less than a minute. Start learning right away.</p>
+
+      <div class="msg-box" id="authMsg" role="alert" aria-live="polite"></div>
+
+      <form class="auth-form" id="signupForm" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="signupName">Full name</label>
+          <input type="text" id="signupName" class="form-input" placeholder="Your full name"
+                 autocomplete="name" required/>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="signupEmail">Email address</label>
+          <input type="email" id="signupEmail" class="form-input" placeholder="you@example.com"
+                 autocomplete="email" inputmode="email" spellcheck="false" required/>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="signupPassword">Password</label>
+          <div class="pw-wrap">
+            <input type="password" id="signupPassword" class="form-input" placeholder="Create a strong password"
+                   autocomplete="new-password" required/>
+            <button type="button" class="pw-toggle" data-pw-toggle="signupPassword" aria-label="Show password">
+              <svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><path d="M1 1l22 22"/></svg>
+            </button>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;flex-wrap:wrap;">
+            <p class="auth-hint" id="pwStrengthHint" style="margin:0;">At least 8 characters, with uppercase, lowercase and a number.</p>
+            <button type="button" id="suggestPwBtn" class="btn btn-outline btn-sm" style="padding:4px 10px;font-size:12px;">✨ Suggest Strong Password</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="signupConfirm">Confirm password</label>
+          <div class="pw-wrap">
+            <input type="password" id="signupConfirm" class="form-input" placeholder="Re-enter your password"
+                   autocomplete="new-password" required/>
+            <button type="button" class="pw-toggle" data-pw-toggle="signupConfirm" aria-label="Show password">
+              <svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><path d="M1 1l22 22"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-fill btn-full auth-submit" id="signupBtn">Create Account</button>
+      </form>
+
+      <div class="auth-divider">or sign up with</div>
+
+      <button type="button" class="google-btn" id="googleBtn">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303C33.654 32.657 29.223 36 24 36c-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/>
+          <path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/>
+          <path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/>
+          <path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/>
+        </svg>
+        Continue with Google
+      </button>
+
+      <div class="auth-switch">Already have an account? <a href="login.html">Sign in</a></div>
+      <p class="auth-legal">By creating an account you agree to our <a href="../pages/terms.html">Terms</a> and <a href="../pages/privacy.html">Privacy Policy</a>.</p>
+    </div>
+  </main>
+</div>
+
+<div id="dsLoadOverlay" class="load-overlay">
+  <div class="load-card">
+    <div class="load-spinner"></div>
+    <div class="load-title" id="dsLoadTitle">Creating your account...</div>
+    <div class="load-sub" id="dsLoadSub">Please wait</div>
+  </div>
+</div>
+
+<script src="../assets/firebase-config.js"></script>
+<script src="../assets/shared.js"></script>
+<script type="module">
+import {
+  registerWithEmail,
+  signInWithGoogle,
+  handleGoogleRedirect,
+  redirectIfSignedIn,
+  friendlyAuthError,
+  isValidEmail,
+  checkPassword,
+  suggestStrongPassword
+} from "../assets/auth-service.js";
+
+document.getElementById('brandYear').textContent = new Date().getFullYear();
+
+const form      = document.getElementById('signupForm');
+const nameEl    = document.getElementById('signupName');
+const emailEl   = document.getElementById('signupEmail');
+const passEl    = document.getElementById('signupPassword');
+const confirmEl = document.getElementById('signupConfirm');
+const submitBtn = document.getElementById('signupBtn');
+const googleBtn = document.getElementById('googleBtn');
+const googleBtnHTML = googleBtn.innerHTML;
+let busy = false;
+
+const suggestPwBtn = document.getElementById('suggestPwBtn');
+const pwStrengthHint = document.getElementById('pwStrengthHint');
+if (suggestPwBtn) {
+  suggestPwBtn.addEventListener('click', async () => {
+    const pw = suggestStrongPassword(14);
+    passEl.value = pw;
+    confirmEl.value = pw;
+    passEl.type = 'text';
+    confirmEl.type = 'text';
+    if (pwStrengthHint) {
+      pwStrengthHint.textContent = `Strong password generated (${pw}) — save it in your password manager!`;
+      pwStrengthHint.style.color = 'var(--green, #15803d)';
+    }
+    try { await navigator.clipboard.writeText(pw); } catch {}
+  });
+}
+
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (busy) return;
+  document.getElementById('authMsg').classList.remove('show');
+
+  const fullName = nameEl.value.trim().replace(/\s+/g, ' ');
+  const email = emailEl.value.trim();
+  const password = passEl.value;
+  const confirm = confirmEl.value;
+
+  if (fullName.length < 2) return showMsg('authMsg', 'error', 'Please enter your full name.');
+  if (!email) return showMsg('authMsg', 'error', 'Please enter your email address.');
+  if (!isValidEmail(email)) return showMsg('authMsg', 'error', 'Please enter a valid email address.');
+
+  const passwordProblem = checkPassword(password);
+  if (passwordProblem) return showMsg('authMsg', 'error', passwordProblem);
+  if (password !== confirm) return showMsg('authMsg', 'error', 'Passwords do not match. Please check and try again.');
+
+  setBusy(true, submitBtn, '<div class="btn-spinner"></div> Creating account...');
+  try {
+    const { target } = await registerWithEmail(fullName, email, password);
+    showLoad('Account created!', 'Taking you to your dashboard...');
+    window.location.replace(target);
+  } catch (error) {
+    hideLoad();
+    setBusy(false, submitBtn, 'Create Account');
+    showMsg('authMsg', 'error', friendlyAuthError(error));
+  }
+});
+
+googleBtn.addEventListener('click', async () => {
+  if (busy) return;
+  document.getElementById('authMsg').classList.remove('show');
+  setBusy(true, googleBtn, '<div class="btn-spinner"></div> Connecting...');
+  try {
+    const result = await signInWithGoogle();
+    if (result && result.redirecting) return;
+    showLoad('Welcome to DoorSkill!', 'Setting up your account...');
+    window.location.replace(result.target);
+  } catch (error) {
+    setBusy(false, googleBtn, googleBtnHTML);
+    const cancelled = ['auth/popup-closed-by-user', 'auth/cancelled-popup-request'].includes(error.code);
+    showMsg('authMsg', cancelled ? 'info' : 'error', friendlyAuthError(error));
+  }
+});
+
+function setBusy(state, button, html) {
+  busy = state;
+  submitBtn.disabled = state;
+  googleBtn.disabled = state;
+  button.innerHTML = html;
+}
+
+(function boot() {
+  handleGoogleRedirect()
+    .then(result => {
+      if (result) {
+        showLoad('Welcome!', 'Setting up your account...');
+        window.location.replace(result.target);
+        return true;
+      }
+      return false;
+    })
+    .catch(error => {
+      showMsg('authMsg', 'error', friendlyAuthError(error));
+      return false;
+    })
+    .then(handled => {
+      if (handled) return;
+      redirectIfSignedIn().then(redirected => {
+        if (!redirected) nameEl.focus();
+      });
+    });
+})();
+</script>
+</body>
+</html>
