@@ -1,3 +1,0 @@
-# Google AdSense ads.txt placeholder
-# Replace pub-0000000000000000 with your real AdSense Publisher ID before enabling ads:
-# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
