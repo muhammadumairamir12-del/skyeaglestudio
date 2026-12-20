@@ -2,359 +2,56 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function isSignedIn() {
-      return request.auth != null;
-    }
-    function isOwner(uid) {
-      return isSignedIn() && request.auth.uid == uid;
-    }
     function isAdmin() {
-      return isSignedIn() && (
-        request.auth.token.admin == true ||
-        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
-      );
-    }
-    function isApprovedTeacher() {
-      return isSignedIn() &&
-        exists(/databases/$(database)/documents/teachers/$(request.auth.uid)) &&
-        get(/databases/$(database)/documents/teachers/$(request.auth.uid)).data.status in ['approved', 'active'];
+      return request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
 
-    // Admin registry — Console / Admin SDK only
-    match /admins/{uid} {
-      allow read: if isOwner(uid) || isAdmin();
-      allow write: if false;
-    }
+    match /reviews/{reviewId} {
+      allow read: if resource.data.status == 'approved' || isAdmin();
 
-    // Users — never allow client to self-assign admin; enforce allowed keys & sizes
-    match /users/{uid} {
-      allow read: if isOwner(uid) || isAdmin();
-      allow create: if isOwner(uid) &&
-        request.resource.data.keys().hasOnly(['uid', 'fullName', 'email', 'photoURL', 'role', 'createdAt', 'lastLoginAt', 'accountStatus', 'lastLoginIp', 'lastDevice', 'devices', 'phone', 'country', 'bio', 'updatedAt']) &&
-        request.resource.data.uid == uid &&
-        request.resource.data.role == 'student' &&
-        (!('fullName' in request.resource.data) || (request.resource.data.fullName is string && request.resource.data.fullName.size() <= 120)) &&
-        (!('email' in request.resource.data) || (request.resource.data.email is string && request.resource.data.email.size() <= 160 && (request.auth.token.email == null || request.resource.data.email.lower() == request.auth.token.email.lower()))) &&
-        (!('accountStatus' in request.resource.data) || request.resource.data.accountStatus == 'active');
-      allow update: if isAdmin() || (
-        isOwner(uid) &&
-        request.resource.data.keys().hasOnly(['uid', 'fullName', 'email', 'photoURL', 'role', 'createdAt', 'lastLoginAt', 'accountStatus', 'lastLoginIp', 'lastDevice', 'devices', 'phone', 'country', 'bio', 'updatedAt']) &&
-        request.resource.data.uid == uid &&
-        (!('fullName' in request.resource.data) || (request.resource.data.fullName is string && request.resource.data.fullName.size() <= 120)) &&
-        (!('role' in resource.data)
-          ? request.resource.data.role == 'student'
-          : (request.resource.data.role == resource.data.role && request.resource.data.role != 'admin')) &&
-        (!('email' in resource.data) || request.resource.data.email == resource.data.email) &&
-        (!('accountStatus' in resource.data) || request.resource.data.accountStatus == resource.data.accountStatus)
-      );
+      allow create: if request.resource.data.status == 'pending'
+                    && request.resource.data.likes == 0
+                    && request.resource.data.reports == 0;
+
+      allow update: if isAdmin()
+                    || (resource.data.status == 'approved'
+                        && request.resource.data.name == resource.data.name
+                        && request.resource.data.review == resource.data.review
+                        && (request.resource.data.likes == resource.data.likes + 1 || request.resource.data.likes == resource.data.likes)
+                        && (request.resource.data.reports == resource.data.reports + 1 || request.resource.data.reports == resource.data.reports)
+                        && (request.resource.data.flagged == resource.data.flagged || request.resource.data.flagged == true)
+                        && (request.resource.data.status == 'approved' || request.resource.data.status == 'pending')
+                       );
+
       allow delete: if isAdmin();
     }
 
-    // Students — XP, level, streaks, badges, skillStats, totalPoints are server-managed
-    match /students/{uid} {
-      allow read: if isOwner(uid) || isAdmin();
-      allow create: if isOwner(uid) &&
-        (!('xp' in request.resource.data) || request.resource.data.xp == 0) &&
-        (!('totalPoints' in request.resource.data) || request.resource.data.totalPoints == 0) &&
-        (!('level' in request.resource.data) || request.resource.data.level == 1);
-      allow update: if isAdmin() || (
-        isOwner(uid) &&
-        !request.resource.data.diff(resource.data).affectedKeys().hasAny([
-          'xp', 'level', 'totalPoints', 'currentStreak', 'longestStreak',
-          'lastPracticeDate', 'badges', 'skillStats'
-        ])
-      );
-      allow delete: if isAdmin();
-    }
-
-    // Teachers — approval status, XP, qualityScore, outcomeMetrics are server/admin-managed
-    match /teachers/{uid} {
-      allow read: if isOwner(uid) || isAdmin();
-      allow create: if isOwner(uid) && request.resource.data.status == 'pending';
-      allow update: if isAdmin() || (
-        isOwner(uid) &&
-        request.resource.data.status == resource.data.status &&
-        !request.resource.data.diff(resource.data).affectedKeys().hasAny([
-          'status', 'approvedAt', 'approvedBy', 'reviewNote',
-          'xp', 'level', 'currentStreak', 'qualityScore',
-          'outcomeMetrics', 'verifiedRatingAvg', 'badges', 'academyProgress'
-        ])
-      );
-      allow delete: if isAdmin();
-    }
-
-    match /teacherApplications/{uid} {
-      allow read: if isOwner(uid) || isAdmin();
-      allow create: if isOwner(uid) && request.resource.data.status == 'pending';
-      allow update: if isAdmin() || (isOwner(uid) && request.resource.data.status == 'pending');
-      allow delete: if isAdmin();
-    }
-
-    // Public catalogs & transparent scoring rules
-    match /categories/{id} { allow read: if true; allow write: if isAdmin(); }
-    match /skills/{id}      { allow read: if true; allow write: if isAdmin(); }
-    match /settings/{id}    { allow read: if id != 'zeeya' || isAdmin(); allow write: if isAdmin(); }
-
-    // Zeeya usage logs (server-written via service account, admin-read only)
-    match /zeeyaUsage/{docId} {
+    match /reviewReports/{reportId} {
       allow read: if isAdmin();
-      allow write: if false;
-    }
-
-    // Zeeya feedback (students submit thumbs up/down on their own uid; admins read)
-    match /zeeyaFeedback/{docId} {
-      allow read: if isAdmin();
-      allow create: if isSignedIn() &&
-        request.resource.data.keys().hasOnly(['uid', 'rating', 'provider', 'model', 'createdAt']) &&
-        request.resource.data.uid == request.auth.uid &&
-        request.resource.data.rating in ['up', 'down'];
-      allow update, delete: if isAdmin();
-    }
-    match /liveClasses/{id} { allow read: if true; allow write: if isAdmin(); }
-    match /scoringRules/{id}{ allow read: if true; allow write: if isAdmin(); }
-    match /achievements/{id}{ allow read: if true; allow write: if isAdmin(); }
-    match /trainingPrograms/{id} { allow read: if isSignedIn(); allow write: if isAdmin(); }
-    match /competitions/{id}     { allow read: if true; allow write: if isAdmin(); }
-
-    // Question bank prompts vs private answer keys
-    match /testQuestionBank/{testId} {
-      allow read: if isSignedIn();
-      allow create: if isAdmin() || isApprovedTeacher();
-      allow update, delete: if isAdmin() || (isSignedIn() && resource.data.createdBy == request.auth.uid);
-    }
-    match /testAnswerKeys/{testId} {
-      allow read: if false; // Never expose answer keys to clients
-      allow create: if isAdmin() || (isApprovedTeacher() && request.resource.data.createdBy == request.auth.uid);
-      allow update: if isAdmin() || (isApprovedTeacher() && resource.data.createdBy == request.auth.uid);
-      allow delete: if isAdmin();
-    }
-
-    // Legacy dailyTests kept readable without answers; new tests use testQuestionBank + testAnswerKeys
-    match /dailyTests/{id} {
-      allow read: if true;
-      allow create: if isAdmin() || isApprovedTeacher();
-      allow update, delete: if isAdmin() || (isSignedIn() && resource.data.teacherId == request.auth.uid);
-    }
-
-    // Server-managed timed sessions, attempts, training progress, rankings, and historical results
-    match /attemptSessions/{sessionId} {
-      allow read: if isSignedIn() && (resource.data.uid == request.auth.uid || isAdmin());
-      allow write: if false; // Written exclusively by Cloud Functions
-    }
-    match /testAttempts/{id} {
-      allow read: if isSignedIn() && (resource.data.studentId == request.auth.uid || isAdmin());
-      allow write: if false; // Written exclusively by Cloud Functions
-    }
-    match /trainingProgress/{id} {
-      allow read: if isSignedIn() && (resource.data.uid == request.auth.uid || isAdmin());
-      allow write: if false;
-    }
-    match /rankings/{scopeKey}/entries/{uid} {
-      allow read: if true;
-      allow write: if false; // Written exclusively by Cloud Functions / Admin publish
-    }
-    match /competitionResults/{compId}/standings/{uid} {
-      allow read: if true;
-      allow write: if false;
-    }
-    match /leaderboard/{id} {
-      allow read: if true;
-      allow write: if false;
-    }
-    match /teacherEvaluations/{id} {
-      allow read: if isSignedIn() && (
-        resource.data.teacherId == request.auth.uid ||
-        resource.data.studentId == request.auth.uid ||
-        isAdmin()
-      );
-      allow create: if isAdmin(); // Student verified feedback goes via submitVerifiedFeedback CF
-      allow update, delete: if isAdmin();
-    }
-    match /suspiciousActivity/{flagId} {
-      allow read, write: if isAdmin();
-    }
-
-    // Courses & Lessons
-    match /courses/{courseId} {
-      allow read: if resource.data.status == 'published' ||
-        (isSignedIn() && resource.data.teacherId == request.auth.uid) ||
-        isAdmin();
-      allow create: if isAdmin() || (
-        isApprovedTeacher() &&
-        request.resource.data.teacherId == request.auth.uid &&
-        request.resource.data.status == 'pending'
-      );
-      allow update: if isAdmin() || (
-        isSignedIn() &&
-        resource.data.teacherId == request.auth.uid &&
-        request.resource.data.status == resource.data.status
-      ) || (
-        isSignedIn() &&
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['enrolledCount']) &&
-        request.resource.data.enrolledCount is int &&
-        (!('enrolledCount' in resource.data)
-          ? request.resource.data.enrolledCount == 1
-          : request.resource.data.enrolledCount == resource.data.enrolledCount + 1)
-      );
-      allow delete: if isAdmin() || (
-        isSignedIn() &&
-        resource.data.teacherId == request.auth.uid &&
-        resource.data.status in ['pending', 'changes_required']
-      );
-    }
-
-    match /lessons/{lessonId} {
-      allow read: if isSignedIn();
-      allow create: if isAdmin() || (
-        isApprovedTeacher() &&
-        request.resource.data.teacherId == request.auth.uid &&
-        request.resource.data.status == 'pending'
-      );
-      allow update: if isAdmin() || (isSignedIn() && resource.data.teacherId == request.auth.uid && request.resource.data.status == resource.data.status);
-      allow delete: if isAdmin() || (isSignedIn() && resource.data.teacherId == request.auth.uid);
-    }
-
-    match /enrollments/{id} {
-      allow read: if isSignedIn() && (resource.data.studentId == request.auth.uid || isApprovedTeacher() || isAdmin());
-      allow create: if isSignedIn() &&
-        request.resource.data.keys().hasOnly(['studentId', 'studentName', 'courseId', 'skillId', 'enrolledAt', 'lastAccessed', 'completedLessons', 'progressPercent']) &&
-        request.resource.data.studentId == request.auth.uid &&
-        request.resource.data.courseId is string && request.resource.data.courseId.size() <= 120;
-      allow update: if isAdmin() || (
-        isSignedIn() &&
-        resource.data.studentId == request.auth.uid &&
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['completedLessons', 'progressPercent', 'lastAccessed'])
-      );
-      allow delete: if isAdmin();
-    }
-
-    match /studentNotes/{id} {
-      allow read, write: if isSignedIn() && (
-        (resource == null && request.resource.data.studentId == request.auth.uid) ||
-        (resource != null && resource.data.studentId == request.auth.uid) ||
-        isAdmin()
-      );
-    }
-
-    match /assignments/{id} {
-      allow read: if isSignedIn();
-      allow create: if isAdmin() || (isApprovedTeacher() && request.resource.data.teacherId == request.auth.uid);
-      allow update, delete: if isAdmin() || (isSignedIn() && resource.data.teacherId == request.auth.uid);
-    }
-
-    match /submissions/{id} {
-      allow read: if isSignedIn() && (
-        resource.data.studentId == request.auth.uid ||
-        resource.data.teacherId == request.auth.uid ||
-        isAdmin()
-      );
-      allow create: if isSignedIn() &&
-        request.resource.data.studentId == request.auth.uid &&
-        request.resource.data.graded == false;
-      allow update: if isAdmin() || (isSignedIn() && resource.data.teacherId == request.auth.uid);
-      allow delete: if isAdmin();
-    }
-
-    match /certificates/{id} {
-      allow read: if true;
-      allow create, update, delete: if isAdmin();
-    }
-
-    match /community/{postId} {
-      allow read: if resource.data.status != 'removed' || isAdmin();
-      allow create: if isSignedIn() &&
-        request.resource.data.authorId == request.auth.uid &&
-        request.resource.data.status == 'active';
-      allow update: if isAdmin() || (
-        isSignedIn() &&
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes', 'replyCount', 'status']) &&
-        request.resource.data.status in ['active', 'flagged']
-      );
-      allow delete: if isAdmin();
-    }
-
-    match /communityReplies/{replyId} {
-      allow read: if true;
-      allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
+      allow create: if true;
       allow update, delete: if isAdmin();
     }
 
-    match /reports/{reportId} {
-      allow read, update, delete: if isAdmin();
-      allow create: if isSignedIn() && (!('reporterId' in request.resource.data) || request.resource.data.reporterId == request.auth.uid);
-    }
-
-    match /notifications/{uid}/items/{notifId} {
-      allow read, update: if isOwner(uid) || isAdmin();
-      allow create, delete: if isAdmin();
-    }
-
-    // Structured 10-Skill Learning Content Library collections
-    match /modules/{moduleId} {
-      allow read: if resource.data.status == 'published' || isAdmin() || (isSignedIn() && resource.data.teacherId == request.auth.uid);
-      allow create: if isAdmin() || (isApprovedTeacher() && request.resource.data.teacherId == request.auth.uid);
-      allow update, delete: if isAdmin() || (isSignedIn() && resource.data.teacherId == request.auth.uid);
-    }
-
-    match /resources/{resourceId} {
-      allow read: if resource.data.status == 'published' || isAdmin() || (isSignedIn() && resource.data.teacherId == request.auth.uid);
-      allow create: if isAdmin() || (isApprovedTeacher() && request.resource.data.teacherId == request.auth.uid);
-      allow update, delete: if isAdmin() || (isSignedIn() && resource.data.teacherId == request.auth.uid);
-    }
-
-    match /exercises/{exerciseId} {
-      allow read: if resource.data.status == 'published' || isAdmin() || (isSignedIn() && resource.data.teacherId == request.auth.uid);
-      allow create: if isAdmin() || (isApprovedTeacher() && request.resource.data.teacherId == request.auth.uid);
-      allow update, delete: if isAdmin() || (isSignedIn() && resource.data.teacherId == request.auth.uid);
-    }
-
-    match /quizzes/{quizId} {
-      allow read: if resource.data.status == 'published' || isAdmin() || (isSignedIn() && resource.data.teacherId == request.auth.uid);
-      allow create: if isAdmin() || (isApprovedTeacher() && request.resource.data.teacherId == request.auth.uid);
-      allow update, delete: if isAdmin() || (isSignedIn() && resource.data.teacherId == request.auth.uid);
-    }
-
-    match /projects/{projectId} {
-      allow read: if resource.data.status == 'published' || isAdmin() || (isSignedIn() && resource.data.teacherId == request.auth.uid);
-      allow create: if isAdmin() || (isApprovedTeacher() && request.resource.data.teacherId == request.auth.uid);
-      allow update, delete: if isAdmin() || (isSignedIn() && resource.data.teacherId == request.auth.uid);
-    }
-
-    match /learningProgress/{progressId} {
-      allow read: if isSignedIn() && (resource.data.studentId == request.auth.uid || isAdmin());
-      allow create: if isSignedIn() &&
-        request.resource.data.keys().hasOnly(['studentId', 'courseId', 'completedExercises', 'quizScore', 'projectSubmission', 'updatedAt']) &&
-        request.resource.data.studentId == request.auth.uid;
-      allow update: if isAdmin() || (
-        isSignedIn() &&
-        resource.data.studentId == request.auth.uid &&
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['completedExercises', 'quizScore', 'projectSubmission', 'updatedAt'])
-      );
-      allow delete: if isAdmin();
-    }
-
-    match /sourceAttribution/{attrId} {
-      allow read: if true;
+    match /admins/{adminId} {
+      allow read: if request.auth != null;
       allow write: if isAdmin();
     }
 
-    match /importReports/{reportId} {
-      allow read, write: if isAdmin();
+    match /leads/{leadId} {
+      allow read: if isAdmin();
+      allow create: if true;
+      allow update, delete: if isAdmin();
     }
 
-    // FCM push tokens — one per user (web). Users own their token; admins read all to send pushes.
-    match /fcmTokens/{tokenId} {
-      allow read: if isOwner(tokenId) || isAdmin();
-      allow create: if isSignedIn() &&
-        request.resource.data.uid == request.auth.uid &&
-        request.resource.data.platform == 'web';
-      allow update: if isOwner(tokenId) || isAdmin();
-      allow delete: if isOwner(tokenId) || isAdmin();
+    match /users/{userId} {
+      allow read: if isAdmin();
+      allow create: if true;
+      allow update, delete: if isAdmin();
     }
 
-    // Deny everything else by default
-    match /{document=**} {
-      allow read, write: if false;
+    match /portfolioProjects/{projectId} {
+      allow read: if isAdmin() || resource.data.published == true || resource.data.hidden == true;
+      allow write: if isAdmin();
     }
   }
 }
